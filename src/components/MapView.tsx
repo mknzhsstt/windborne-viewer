@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import type { Balloon } from "../types";
 import { getNearestCity } from "../lib/geocode";
-import { getCurrentWeather } from "../lib/wetaher";
+import { getCurrentWeather } from "../lib/weather";
 
 type Props = {
   balloons: Balloon[];
