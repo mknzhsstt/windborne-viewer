@@ -9,11 +9,24 @@ import type { Balloon } from "./types";
 export default function App() {
   const [balloons, setBalloons] = useState<Balloon[]>([]);
   const [updatedAt, setUpdatedAt] = useState("");
+  const [avgAlt, setAvgAlt] = useState<number | null>(null);
 
   async function refresh() {
-    const data = await fetchLast24h();     // best-effort parse; skips bad files
+    const data = await fetchLast24h(); // best-effort parse; skips bad files
     setBalloons(data);
     setUpdatedAt(new Date().toLocaleString());
+
+    // compute average altitude if present
+    const alts = data
+      .map((b) => Number(b.alt ?? b.altitude ?? b.height))
+      .filter((n) => Number.isFinite(n));
+
+    if (alts.length > 0) {
+      const avg = alts.reduce((a, b) => a + b, 0) / alts.length;
+      setAvgAlt(avg);
+    } else {
+      setAvgAlt(null);
+    }
   }
 
   useEffect(() => {
@@ -22,8 +35,15 @@ export default function App() {
   }, []);
 
   return (
-    <div style={{ height: "100vh", display: "grid", gridTemplateRows: "auto 1fr" }}>
-      <Header count={balloons.length} updatedAt={updatedAt} onRefresh={refresh} />
+    <div
+      style={{ height: "100vh", display: "grid", gridTemplateRows: "auto 1fr" }}
+    >
+      <Header
+        count={balloons.length}
+        updatedAt={updatedAt}
+        onRefresh={refresh}
+        avgAlt={avgAlt}
+      />
       <MapView balloons={balloons} showWeather={true} />
     </div>
   );
